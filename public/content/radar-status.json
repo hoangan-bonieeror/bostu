@@ -1,50 +1,50 @@
 {
-  "lastRun": "2026-11-24T02:14:28.471Z",
+  "lastRun": "2026-12-01T05:49:17.277Z",
   "days": 7,
   "sources": [
     {
       "id": "github",
       "name": "GitHub",
       "ok": true,
-      "fetched": 18,
+      "fetched": 26,
       "error": null
     },
     {
       "id": "release",
       "name": "GitHub Releases",
       "ok": true,
-      "fetched": 11,
+      "fetched": 7,
       "error": null
     },
     {
       "id": "hn",
       "name": "Hacker News",
       "ok": true,
-      "fetched": 242,
+      "fetched": 250,
       "error": null
     },
     {
       "id": "devto",
       "name": "DEV Community",
       "ok": true,
-      "fetched": 70,
+      "fetched": 66,
       "error": null
     }
   ],
-  "relevant": 52,
-  "published": 30,
-  "postId": "tech-radar-2026-11-24",
+  "relevant": 51,
+  "published": 34,
+  "postId": "tech-radar-2026-12-01",
   "crawl": {
-    "attempted": 30,
-    "ok": 29,
-    "failed": 1,
+    "attempted": 34,
+    "ok": 30,
+    "failed": 4,
     "robots": 0
   },
   "ai": {
     "enabled": true,
     "ok": true,
-    "model": "gemini-flash-latest",
-    "summarized": 30,
+    "model": "gemini-flash-lite-latest",
+    "summarized": 34,
     "error": null
   }
 }
