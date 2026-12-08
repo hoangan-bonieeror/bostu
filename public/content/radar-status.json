@@ -1,12 +1,12 @@
 {
-  "lastRun": "2026-12-01T05:49:17.277Z",
+  "lastRun": "2026-12-08T04:25:43.471Z",
   "days": 7,
   "sources": [
     {
       "id": "github",
       "name": "GitHub",
       "ok": true,
-      "fetched": 26,
+      "fetched": 21,
       "error": null
     },
     {
@@ -20,31 +20,31 @@
       "id": "hn",
       "name": "Hacker News",
       "ok": true,
-      "fetched": 250,
+      "fetched": 265,
       "error": null
     },
     {
       "id": "devto",
       "name": "DEV Community",
       "ok": true,
-      "fetched": 66,
+      "fetched": 70,
       "error": null
     }
   ],
-  "relevant": 51,
-  "published": 34,
-  "postId": "tech-radar-2026-12-01",
+  "relevant": 46,
+  "published": 31,
+  "postId": "tech-radar-2026-12-08",
   "crawl": {
-    "attempted": 34,
-    "ok": 30,
-    "failed": 4,
-    "robots": 0
+    "attempted": 31,
+    "ok": 29,
+    "failed": 1,
+    "robots": 1
   },
   "ai": {
     "enabled": true,
-    "ok": true,
-    "model": "gemini-flash-lite-latest",
-    "summarized": 34,
-    "error": null
+    "ok": false,
+    "model": "gemini-flash-latest",
+    "summarized": 0,
+    "error": "Gemini API 503 (gemini-flash-lite-latest): { \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } "
   }
 }
