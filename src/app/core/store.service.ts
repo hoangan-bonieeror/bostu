@@ -1,5 +1,5 @@
 import { Injectable, computed, effect, signal } from '@angular/core';
-import { AppState, Lang, Settings, Theme } from './models';
+import { AppState, Lang, MotionLevel, Settings, Theme } from './models';
 
 const STORAGE_KEY = 'bostu.blog.v2';
 const LEGACY_KEY = 'bostu.state.v1';
@@ -18,7 +18,7 @@ function detectTheme(): Theme {
 export function initialState(): AppState {
   return {
     version: 2,
-    settings: { lang: detectLang(), theme: detectTheme() },
+    settings: { lang: detectLang(), theme: detectTheme(), motion: 'lite' },
     read: {},
     bookmarks: {},
     notes: {},
@@ -81,8 +81,9 @@ export class StoreService {
       }
     });
     effect(() => {
-      const { theme, lang } = this._state().settings;
+      const { theme, lang, motion } = this._state().settings;
       document.documentElement.dataset['theme'] = theme;
+      document.documentElement.dataset['motion'] = motion;
       document.documentElement.lang = lang;
     });
   }
@@ -103,6 +104,13 @@ export class StoreService {
 
   toggleTheme() {
     this.updateSettings({ theme: this.settings().theme === 'dark' ? 'light' : 'dark' });
+  }
+
+  /** Navbar button: full → lite → off → full. */
+  cycleMotion() {
+    const order: MotionLevel[] = ['full', 'lite', 'off'];
+    const i = order.indexOf(this.settings().motion);
+    this.updateSettings({ motion: order[(i + 1) % order.length] });
   }
 
   markRead(id: string) {
@@ -149,7 +157,6 @@ export class StoreService {
   }
 
   reset() {
-    const { lang, theme } = this.settings();
-    this._state.set({ ...initialState(), settings: { lang, theme } });
+    this._state.set({ ...initialState(), settings: { ...this.settings() } });
   }
 }

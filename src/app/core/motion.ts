@@ -39,6 +39,11 @@ export class MotionService {
   private readonly doc = inject(DOCUMENT);
   private started = false;
 
+  /** Current effects level, set on <html data-motion> by the store (navbar ✨ button). */
+  private level(): 'full' | 'lite' | 'off' {
+    return (this.doc.documentElement.dataset['motion'] as 'full' | 'lite' | 'off') ?? 'lite';
+  }
+
   start(): void {
     if (this.started) return;
     this.started = true;
@@ -68,6 +73,10 @@ export class MotionService {
       this.doc.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((el) => {
         if (el.dataset['reveal']) return;
         el.dataset['reveal'] = '1';
+        if (this.level() === 'off') {
+          el.classList.add('in');
+          return;
+        }
         // Already on screen at load → show immediately, no flash of hidden content.
         const r = el.getBoundingClientRect();
         if (r.top < win.innerHeight * 0.92 && r.bottom > 0) {
@@ -95,6 +104,11 @@ export class MotionService {
     this.doc.addEventListener(
       'pointermove',
       (e) => {
+        if (this.level() !== 'full') {
+          if (current) this.resetTilt(current);
+          current = null;
+          return;
+        }
         const card = (e.target as HTMLElement).closest<HTMLElement>(TILT_SELECTOR);
         if (current && current !== card) this.resetTilt(current);
         current = card;
@@ -141,6 +155,10 @@ export class MotionService {
     this.doc.addEventListener(
       'pointermove',
       (e) => {
+        if (this.level() !== 'full') {
+          el.classList.remove('on');
+          return;
+        }
         tx = e.clientX;
         ty = e.clientY;
         el.classList.add('on');
@@ -156,7 +174,7 @@ export class MotionService {
       'click',
       (e) => {
         const t = (e.target as HTMLElement).closest('a, button');
-        if (!t || t.closest('.sql-runner')) return;
+        if (!t || t.closest('.sql-runner') || this.level() === 'off') return;
         win.dispatchEvent(
           new CustomEvent('neural:burst', { detail: { x: e.clientX, y: e.clientY, energy: 3 } }),
         );

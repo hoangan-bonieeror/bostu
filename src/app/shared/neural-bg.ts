@@ -71,8 +71,36 @@ export class NeuralBackground {
     let colors = { a: '#22d3ee', b: '#a78bfa', line: 'rgba(148,163,255,0.14)' };
     let raf = 0;
     let last = performance.now();
+    let lastDraw = 0;
+    let lastScroll = 0;
     let frame = 0;
     let nextSpontaneous = 0;
+
+    /** Effects level chosen in the navbar (full | lite | off); the OS "reduce motion" wins. */
+    const level = (): 'full' | 'lite' | 'off' =>
+      reduceMotion.matches
+        ? 'off'
+        : ((document.documentElement.dataset['motion'] as 'full' | 'lite' | 'off') ?? 'lite');
+
+    /**
+     * Pre-rendered glow sprites (one per colour). Drawing a small image is far cheaper than
+     * shadowBlur or a new radial gradient for every glowing dot on every frame.
+     */
+    let sprites: Record<'a' | 'b', HTMLCanvasElement> = {
+      a: makeSprite('#22d3ee'),
+      b: makeSprite('#a78bfa'),
+    };
+    function makeSprite(color: string) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g = c.getContext('2d')!;
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, 'transparent');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      return c;
+    }
 
     const readColors = () => {
       const s = getComputedStyle(document.documentElement);
@@ -81,6 +109,7 @@ export class NeuralBackground {
         b: s.getPropertyValue('--neuron-b').trim() || colors.b,
         line: s.getPropertyValue('--neuron-line').trim() || colors.line,
       };
+      sprites = { a: makeSprite(colors.a), b: makeSprite(colors.b) };
     };
 
     const resize = () => {
@@ -90,8 +119,11 @@ export class NeuralBackground {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Density scales with screen area; fewer cells on phones keeps it smooth.
-      const count = Math.max(28, Math.min(110, Math.round((w * h) / 12500)));
+      // Density scales with screen area; "lite" uses fewer cells, phones even fewer.
+      const count =
+        level() === 'full'
+          ? Math.max(28, Math.min(110, Math.round((w * h) / 12500)))
+          : Math.max(22, Math.min(64, Math.round((w * h) / 22000)));
       neurons = Array.from({ length: count }, () => {
         const x = Math.random() * w;
         const y = Math.random() * h;
@@ -109,7 +141,7 @@ export class NeuralBackground {
       });
       pulses.length = 0;
       rebuildLinks();
-      if (reduceMotion.matches) draw(0);
+      if (level() === 'off') draw(0);
     };
 
     const rebuildLinks = () => {
@@ -191,25 +223,40 @@ export class NeuralBackground {
       ctx.clearRect(0, 0, w, h);
       const glow = (i: number) => Math.max(neurons[i].fire, 0);
 
-      // Synapses
+      // Synapses. Idle links are batched into three paths by fade (3 strokes instead of
+      // hundreds); only links touching a firing neuron are drawn one by one.
       ctx.lineWidth = 1;
+      const idle: Path2D[] = [new Path2D(), new Path2D(), new Path2D()];
       for (let i = 0; i < neurons.length; i++) {
         const a = neurons[i];
         for (const j of links[i]) {
           if (j < i) continue;
           const b = neurons[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          const fade = 1 - d / LINK_DIST;
-          if (fade <= 0) continue;
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= LINK_DIST * LINK_DIST) continue;
+          const fade = 1 - Math.sqrt(d2) / LINK_DIST;
           const active = Math.max(glow(i), glow(j));
-          ctx.globalAlpha = Math.min(1, fade * (0.55 + active * 1.2));
-          ctx.strokeStyle = active > 0.15 ? (a.hue ? colors.b : colors.a) : colors.line;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
+          if (active > 0.15) {
+            ctx.globalAlpha = Math.min(1, fade * (0.55 + active * 1.2));
+            ctx.strokeStyle = a.hue ? colors.b : colors.a;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          } else {
+            const path = idle[fade > 0.66 ? 2 : fade > 0.33 ? 1 : 0];
+            path.moveTo(a.x, a.y);
+            path.lineTo(b.x, b.y);
+          }
         }
       }
+      ctx.strokeStyle = colors.line;
+      idle.forEach((path, k) => {
+        ctx.globalAlpha = [0.18, 0.36, 0.55][k];
+        ctx.stroke(path);
+      });
 
       // Pointer synapses
       if (mouse.active) {
@@ -225,48 +272,33 @@ export class NeuralBackground {
         }
       }
 
-      // Signals: a bright head with a short fading tail.
+      // Signals: a short tail plus a glowing head (sprite, no shadowBlur).
+      ctx.lineWidth = 2;
       for (const p of pulses) {
         const a = neurons[p.from];
         const b = neurons[p.to];
         const x = a.x + (b.x - a.x) * p.t;
         const y = a.y + (b.y - a.y) * p.t;
         const tail = Math.max(0, p.t - 0.25);
-        const tx = a.x + (b.x - a.x) * tail;
-        const ty = a.y + (b.y - a.y) * tail;
-        const c = a.hue ? colors.b : colors.a;
-        const grad = ctx.createLinearGradient(tx, ty, x, y);
-        grad.addColorStop(0, 'transparent');
-        grad.addColorStop(1, c);
-        ctx.globalAlpha = 0.9;
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
+        const key = a.hue ? 'b' : 'a';
+        ctx.globalAlpha = 0.6;
+        ctx.strokeStyle = colors[key];
         ctx.beginPath();
-        ctx.moveTo(tx, ty);
+        ctx.moveTo(a.x + (b.x - a.x) * tail, a.y + (b.y - a.y) * tail);
         ctx.lineTo(x, y);
         ctx.stroke();
-        ctx.fillStyle = c;
-        ctx.shadowColor = c;
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.lineWidth = 1;
+        ctx.globalAlpha = 1;
+        ctx.drawImage(sprites[key], x - 9, y - 9, 18, 18);
       }
+      ctx.lineWidth = 1;
 
       // Neurons: soft halo when firing, plus a slow "breathing" core.
       for (const n of neurons) {
         const c = n.hue ? colors.b : colors.a;
         if (n.fire > 0.02) {
-          const halo = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, 22 * n.fire + 6);
-          halo.addColorStop(0, c);
-          halo.addColorStop(1, 'transparent');
+          const r = 22 * n.fire + 6;
           ctx.globalAlpha = 0.55 * n.fire;
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, 22 * n.fire + 6, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.drawImage(sprites[n.hue ? 'b' : 'a'], n.x - r, n.y - r, r * 2, r * 2);
         }
         const breathe = 0.55 + 0.25 * Math.sin(time / 900 + n.phase * 3);
         ctx.globalAlpha = Math.min(1, breathe + n.fire);
@@ -279,16 +311,21 @@ export class NeuralBackground {
     };
 
     const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      const lite = level() === 'lite';
+      // "lite" draws at ~30 fps and pauses while the page is scrolling, so scrolling stays smooth.
+      if (lite && now - lastDraw < 1000 / 30 - 2) return;
+      if (lite && now - lastScroll < 140) return;
+      lastDraw = now;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       step(dt, now);
       draw(now);
-      raf = requestAnimationFrame(loop);
     };
 
     const play = () => {
       cancelAnimationFrame(raf);
-      if (reduceMotion.matches || document.hidden) {
+      if (level() === 'off' || document.hidden) {
         draw(0);
         return;
       }
@@ -325,11 +362,20 @@ export class NeuralBackground {
     resize();
     play();
 
+    let currentLevel = level();
     const themeObserver = new MutationObserver(() => {
       readColors();
-      if (reduceMotion.matches) draw(0);
+      if (level() !== currentLevel) {
+        currentLevel = level();
+        resize(); // re-pick the number of neurons for the new level
+        play();
+      } else if (level() === 'off') draw(0);
     });
-    themeObserver.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    themeObserver.observe(document.documentElement, {
+      attributeFilter: ['data-theme', 'data-motion'],
+    });
+    const onScroll = () => (lastScroll = performance.now());
+    window.addEventListener('scroll', onScroll, { passive: true });
     let resizeTimer = 0;
     const onResize = () => {
       clearTimeout(resizeTimer);
@@ -347,6 +393,7 @@ export class NeuralBackground {
       cancelAnimationFrame(raf);
       themeObserver.disconnect();
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('neural:burst', onBurst);

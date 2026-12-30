@@ -29,7 +29,7 @@ import { DecodeText } from '../shared/decode-text';
   selector: 'app-post',
   imports: [RouterLink, PostCard, DecodeText],
   template: `
-    <div class="read-progress" [style.width.%]="progress()"></div>
+    <div class="read-progress" [style.transform]="'scaleX(' + progress() / 100 + ')'"></div>
 
     @if (meta(); as m) {
       @let c = category();
@@ -214,7 +214,7 @@ import { DecodeText } from '../shared/decode-text';
                 <span class="toc-pct">{{ progressPct() }}%</span>
               </header>
               <div class="toc-meter" aria-hidden="true">
-                <span [style.width.%]="progress()"></span>
+                <span [style.transform]="'scaleX(' + progress() / 100 + ')'"></span>
               </div>
               <ol class="toc-list">
                 @for (item of toc(); track item.id; let i = $index) {
@@ -396,14 +396,27 @@ export class PostPage {
     if (hasMermaid) await renderMermaid(el, dark);
   }
 
+  private scrollQueued = false;
+
+  /** Coalesce scroll events: measure at most once per animation frame. */
   @HostListener('window:scroll')
+  protected onScrollEvent() {
+    if (this.scrollQueued) return;
+    this.scrollQueued = true;
+    requestAnimationFrame(() => {
+      this.scrollQueued = false;
+      this.onScroll();
+    });
+  }
+
   protected onScroll() {
     const el = this.article()?.nativeElement;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const total = rect.height - window.innerHeight * 0.6;
     const done = Math.min(Math.max(-rect.top + 80, 0), Math.max(total, 1));
-    const pct = total > 0 ? (done / total) * 100 : 100;
+    // Whole percents: the signal (and the DOM) only change when the number visibly changes.
+    const pct = total > 0 ? Math.round((done / total) * 100) : 100;
     this.progress.set(pct);
     if (pct >= 92) this.store.markRead(this.id());
   }

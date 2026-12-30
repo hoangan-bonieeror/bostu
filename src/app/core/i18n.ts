@@ -38,6 +38,10 @@ const DICT = {
   'nav.search': { vi: 'Tìm kiếm', en: 'Search' },
   'nav.saved': { vi: 'Đã lưu', en: 'Saved' },
   'nav.menu': { vi: 'Menu', en: 'Menu' },
+  'nav.motion': { vi: 'Hiệu ứng', en: 'Effects' },
+  'motion.full': { vi: 'Đầy đủ (bấm để đổi)', en: 'Full (click to change)' },
+  'motion.lite': { vi: 'Nhẹ (bấm để đổi)', en: 'Light (click to change)' },
+  'motion.off': { vi: 'Tắt (bấm để đổi)', en: 'Off (click to change)' },
   'nav.toggleTheme': { vi: 'Đổi giao diện sáng/tối', en: 'Toggle light/dark' },
 
   'common.loading': { vi: 'Đang tải…', en: 'Loading…' },

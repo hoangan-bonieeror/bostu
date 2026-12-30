@@ -94,6 +94,17 @@ import { MotionService } from './core/motion';
             </button>
           </div>
           <button
+            type="button"
+            class="icon-btn motion-btn"
+            (click)="store.cycleMotion()"
+            [attr.aria-label]="
+              i18n.t('nav.motion') + ': ' + i18n.t(motionKey[store.settings().motion])
+            "
+            [title]="i18n.t('nav.motion') + ': ' + i18n.t(motionKey[store.settings().motion])"
+          >
+            {{ motionIcon[store.settings().motion] }}
+          </button>
+          <button
             class="icon-btn"
             (click)="store.toggleTheme()"
             [attr.aria-label]="i18n.t('nav.toggleTheme')"
@@ -136,6 +147,12 @@ export class App {
   protected readonly catsOpen = signal(false);
   protected readonly radarId = RADAR_CATEGORY;
   protected readonly newsId = NEWS_CATEGORY;
+  protected readonly motionIcon = { full: '✨', lite: '✦', off: '◌' } as const;
+  protected readonly motionKey = {
+    full: 'motion.full',
+    lite: 'motion.lite',
+    off: 'motion.off',
+  } as const;
   protected readonly topics = () =>
     this.content.categories().filter((c) => !BOT_CATEGORIES.includes(c.id));
 

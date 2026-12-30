@@ -35,6 +35,8 @@ Phong cách **futuristic**: nền tối kiểu không gian, màu neon cyan–tí
 - Tự giảm số tế bào trên màn hình nhỏ, dừng khi tab bị ẩn, giới hạn DPR = 2; tắt mọi chuyển động khi hệ điều hành bật **Reduce motion**.
 - Màu lấy từ biến CSS `--neuron-a`, `--neuron-b`, `--neuron-line`, nên đổi theme sáng/tối là mạng neuron đổi màu theo.
 - **Chuyển động** (`src/app/core/motion.ts`, viết một lần bằng event delegation nên các trang không chứa code animation): chuyển trang bằng View Transitions API; tiêu đề "giải mã" từ ký tự ngẫu nhiên (`src/app/shared/decode-text.ts`, có `aria-label` cho trình đọc màn hình); thẻ bài nghiêng 3D và có đốm sáng theo chuột; các đoạn trong bài hiện dần khi cuộn tới (IntersectionObserver); quầng sáng đi theo con trỏ; bấm link phóng một chuỗi xung trong mạng neuron; viền bài nổi bật có tín hiệu chạy vòng quanh.
+- **Mức hiệu ứng** (nút ✨/✦/◌ trên thanh menu, lưu trong trình duyệt): **Đầy đủ** · **Nhẹ** (mặc định: mạng neuron 30 khung hình/giây, ít tế bào hơn, tạm dừng khi đang cuộn, tắt các hiệu ứng lặp) · **Tắt** (không animation). Hệ điều hành bật *Reduce motion* thì luôn tắt.
+- Tối ưu hiệu năng: không dùng `backdrop-filter` trên thẻ (làm mờ lại mỗi khung hình vì nền chuyển động), nền và lưới nằm trên lớp cố định riêng thay cho `background-attachment: fixed`, canvas có lớp GPU riêng, hiệu ứng tỏa sáng dùng ảnh vẽ sẵn thay cho `shadowBlur`, các đường nối gộp thành 3 lần vẽ, tiến độ đọc dùng `transform` và chỉ đo một lần mỗi khung hình.
 - Lớp giao diện nằm riêng trong `src/futuristic.scss` (nạp sau `styles.scss`): đổi màu, hiệu ứng glow, quét sáng trên navbar, chữ tiêu đề lấp lánh, thẻ bài nổi lên khi rê chuột.
 
 ### Nội dung hiện có / Current content

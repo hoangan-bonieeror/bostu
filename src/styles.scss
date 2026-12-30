@@ -324,7 +324,7 @@ textarea {
 }
 
 /* Article hero */
-.read-progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); z-index: 30; transition: width .1s linear; }
+.read-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: var(--accent); z-index: 30; transform: scaleX(0); transform-origin: 0 50%; transition: transform .1s linear; will-change: transform; }
 .post-hero { margin-bottom: 1.6rem; }
 .post-hero-cover { width: 100%; aspect-ratio: 1200 / 630; max-height: 460px; object-fit: cover; object-position: center 35%; border-radius: 18px; box-shadow: var(--shadow); display: block; }
 .post-hero-text { max-width: 760px; margin-top: 1.4rem; display: flex; flex-direction: column; gap: .6rem; }
@@ -398,6 +398,8 @@ textarea {
 }
 .toc-meter span {
   display: block;
+  width: 100%;
+  transform-origin: 0 50%;
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(
@@ -405,7 +407,7 @@ textarea {
     var(--neuron-b, var(--accent)),
     var(--neuron-a, var(--accent))
   );
-  transition: width 0.2s linear;
+  transition: transform 0.2s linear;
 }
 
 /* The list sits on a vertical "synapse"; each entry is a node on it. */
@@ -1083,7 +1085,6 @@ mark { background: #fde68a; color: #1c2033; border-radius: 3px; padding: 0 2px; 
   color: #fff;
   font: inherit;
   cursor: pointer;
-  backdrop-filter: blur(6px);
 }
 .rm-next:hover {
   background: rgb(255 255 255 / 20%);

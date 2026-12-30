@@ -96,9 +96,13 @@ export interface RadarStatus {
     | { enabled: boolean; ok: boolean; model: string; summarized: number; error: string | null };
 }
 
+/** How much animation the site runs: full effects, a light version (default) or none. */
+export type MotionLevel = 'full' | 'lite' | 'off';
+
 export interface Settings {
   lang: Lang;
   theme: Theme;
+  motion: MotionLevel;
 }
 
 export interface PostNote {
