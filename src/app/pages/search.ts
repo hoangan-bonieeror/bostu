@@ -97,18 +97,19 @@ export class SearchPage {
     this.router.navigate([], { queryParams: { q: v || null }, replaceUrl: true });
   }
 
-  protected readonly hits = computed<Hit[]>(() => {
+  /** Matches before metadata lookup: the search index covers every post, the startup index doesn't. */
+  private readonly rawHits = computed(() => {
     const terms = fold(this.query())
       .split(/\s+/)
       .filter((t) => t.length >= 2);
     if (!terms.length) return [];
-    const idx = this.index();
-    const out: Hit[] = [];
-    for (const p of this.content.posts()) {
-      const title = fold(this.i18n.pick(p.title));
-      const summary = fold(this.i18n.pick(p.summary));
-      const tags = fold(p.tags.join(' '));
-      const raw = idx.get(p.id) ?? '';
+    const byId = this.content.postById();
+    const out: { id: string; score: number; raw: string; text: string; terms: string[] }[] = [];
+    for (const [id, raw] of this.index()) {
+      const p = byId.get(id);
+      const title = p ? fold(this.i18n.pick(p.title)) : '';
+      const summary = p ? fold(this.i18n.pick(p.summary)) : '';
+      const tags = p ? fold(p.tags.join(' ')) : '';
       const text = fold(raw);
       let score = 0;
       let all = true;
@@ -121,9 +122,29 @@ export class SearchPage {
         if (!s) all = false;
         score += s;
       }
-      if (all && score) out.push({ post: p, score, snippet: this.snippet(raw, text, terms) });
+      if (all && score) out.push({ id, score, raw, text, terms });
     }
-    return out.sort((a, b) => b.score - a.score || b.post.date.localeCompare(a.post.date));
+    return out.sort((a, b) => b.score - a.score).slice(0, 60);
+  });
+
+  /** Hits whose metadata is loaded; older bot posts are fetched from the archive just below. */
+  protected readonly hits = computed<Hit[]>(() => {
+    const byId = this.content.postById();
+    return this.rawHits()
+      .filter((h) => byId.has(h.id))
+      .map((h) => ({
+        post: byId.get(h.id)!,
+        score: h.score,
+        snippet: this.snippet(h.raw, h.text, h.terms),
+      }))
+      .sort((a, b) => b.score - a.score || b.post.date.localeCompare(a.post.date));
+  });
+
+  private readonly loadMissing = effect(() => {
+    const missing = this.rawHits()
+      .map((h) => h.id)
+      .filter((id) => !this.content.postById().has(id));
+    if (missing.length) void this.content.ensurePosts(missing);
   });
 
   /** ~180 characters around the first match, with matches highlighted. */

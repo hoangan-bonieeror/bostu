@@ -65,6 +65,7 @@ const DICT = {
   'home.featured': { vi: 'Nổi bật', en: 'Featured' },
   'home.latest': { vi: 'Bài mới nhất', en: 'Latest posts' },
   'home.loadMore': { vi: 'Xem thêm bài', en: 'Load more' },
+  'archive.more': { vi: 'Tải thêm tháng trước', en: 'Load an earlier month' },
   'home.categories': { vi: 'Chuyên mục', en: 'Topics' },
   'home.series': { vi: 'Series', en: 'Series' },
   'home.tags': { vi: 'Thẻ phổ biến', en: 'Popular tags' },

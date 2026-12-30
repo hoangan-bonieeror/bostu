@@ -47,3 +47,12 @@ Thumbs.db
 /public/content/generated/
 /public/content/covers/auto/
 /public/feed.*.xml
+
+# Bot output lives on the bot-content branch (see scripts/bot-content.mjs);
+# `npm start` and the deploy workflow copy it here.
+/public/content/posts/tech-news-*
+/public/content/posts/tech-radar-*
+/public/content/covers/tech-radar-*
+/public/content/radar-status.json
+/scripts/tech-news/seen.json
+/scripts/tech-radar/seen.json

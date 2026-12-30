@@ -69,6 +69,13 @@ export interface Roadmap {
   stages: RoadmapStage[];
 }
 
+/** generated/archive/index.json: which months have posts, and how many per category. */
+export interface ArchiveIndex {
+  total: number;
+  totals: Record<string, number>;
+  months: { month: string; count: number; categories: Record<string, number> }[];
+}
+
 export interface SiteInfo {
   title: string;
   url: string;

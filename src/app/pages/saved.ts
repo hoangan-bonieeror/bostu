@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService } from '../core/content.service';
 import { I18n } from '../core/i18n';
@@ -73,6 +73,18 @@ export class SavedPage {
   protected readonly store = inject(StoreService);
   private readonly content = inject(ContentService);
   protected readonly message = signal('');
+
+  constructor() {
+    // Bookmarks, notes and recent history may point at old bot posts kept in the archive.
+    effect(() => {
+      const { bookmarks, notes, read } = this.store.state();
+      const recent = Object.entries(read)
+        .sort((a, b) => b[1].localeCompare(a[1]))
+        .slice(0, 8)
+        .map(([id]) => id);
+      void this.content.ensurePosts([...Object.keys(bookmarks), ...Object.keys(notes), ...recent]);
+    });
+  }
 
   private byDateDesc(rec: Record<string, string>) {
     const map = this.content.postById();

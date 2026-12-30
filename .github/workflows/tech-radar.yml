@@ -44,6 +44,10 @@ jobs:
       # Installs the article parser (@mozilla/readability + linkedom) used by the crawler.
       - run: npm ci
 
+      # Earlier bot posts and the seen-list live on the bot-content branch, not on main.
+      - name: Load earlier bot output
+        run: node scripts/bot-content.mjs pull
+
       - name: Find new technologies and write the post
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -59,21 +63,12 @@ jobs:
       - name: Validate content
         run: node scripts/build-content.mjs
 
-      - name: Commit the new post
+      - name: Commit the new post to the bot-content branch
         id: commit
         run: |
           git config user.name "tech-radar-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/content scripts/tech-radar/seen.json
-          if git diff --cached --quiet; then
-            echo "Nothing new this week."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git commit -m "chore(radar): Tech Radar $(date -u +%F)"
-          git pull --rebase --autostash
-          git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          node scripts/bot-content.mjs push -m "chore(radar): Tech Radar $(date -u +%F)"
 
   # Pushes made with GITHUB_TOKEN don't trigger other workflows, so deploy explicitly.
   deploy:

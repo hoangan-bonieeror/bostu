@@ -1,8 +1,13 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService } from '../core/content.service';
 import { I18n } from '../core/i18n';
 
+/**
+ * All posts by month. Months come from generated/archive/index.json; each month's posts are
+ * loaded on demand (two at first, then one more per click), so the page stays fast as the
+ * archive grows.
+ */
 @Component({
   selector: 'app-archive',
   imports: [RouterLink],
@@ -10,12 +15,16 @@ import { I18n } from '../core/i18n';
     <header class="page-head">
       <h1>🗓️ {{ i18n.t('archive.title') }}</h1>
       <p class="muted">
-        {{ i18n.t('archive.subtitle') }} · {{ content.posts().length }} {{ i18n.t('common.posts') }}
+        {{ i18n.t('archive.subtitle') }} · {{ content.archive().total }}
+        {{ i18n.t('common.posts') }}
       </p>
     </header>
     @for (g of groups(); track g.key) {
       <section class="archive-group">
-        <h2>{{ g.label }}</h2>
+        <h2>
+          {{ g.label }}
+          <span class="muted small">· {{ g.count }} {{ i18n.t('common.posts') }}</span>
+        </h2>
         <ul class="archive-list">
           @for (p of g.posts; track p.id) {
             <li>
@@ -35,28 +44,64 @@ import { I18n } from '../core/i18n';
         </ul>
       </section>
     }
+    @if (nextMonth()) {
+      <div class="load-more">
+        <button class="btn ghost" (click)="more()" [disabled]="loading()">
+          {{ loading() ? i18n.t('common.loading') : i18n.t('archive.more') }}
+        </button>
+      </div>
+    }
   `,
 })
 export class ArchivePage {
   protected readonly i18n = inject(I18n);
   protected readonly content = inject(ContentService);
+  protected readonly loading = signal(false);
   protected cat = (id: string) => this.content.categoryById().get(id);
 
+  /** Months the reader asked to see (the first two load automatically). */
+  private readonly wanted = signal(2);
+
+  private readonly visibleMonths = computed(() =>
+    this.content.archive().months.slice(0, this.wanted()),
+  );
+  protected readonly nextMonth = computed(
+    () => this.content.archive().months[this.wanted()]?.month ?? null,
+  );
+
+  constructor() {
+    effect(() => {
+      const months = this.visibleMonths()
+        .map((m) => m.month)
+        .filter((m) => !this.content.months()[m]);
+      if (!months.length) return;
+      this.loading.set(true);
+      Promise.all(months.map((m) => this.content.loadMonth(m))).finally(() =>
+        this.loading.set(false),
+      );
+    });
+  }
+
+  protected more() {
+    this.wanted.update((n) => n + 1);
+  }
+
   protected readonly groups = computed(() => {
-    const out: { key: string; label: string; posts: ReturnType<ContentService['posts']> }[] = [];
-    for (const p of this.content.posts()) {
-      const key = p.date.slice(0, 7);
-      let g = out.find((x) => x.key === key);
-      if (!g) {
-        const d = new Date(`${key}-01T00:00:00`);
-        const label = d.toLocaleDateString(this.i18n.lang() === 'vi' ? 'vi-VN' : 'en-US', {
+    const loaded = this.content.months();
+    const locale = this.i18n.lang() === 'vi' ? 'vi-VN' : 'en-US';
+    return this.visibleMonths()
+      .filter((m) => loaded[m.month])
+      .map((m) => {
+        const label = new Date(`${m.month}-01T00:00:00`).toLocaleDateString(locale, {
           month: 'long',
           year: 'numeric',
         });
-        out.push((g = { key, label: label.charAt(0).toUpperCase() + label.slice(1), posts: [] }));
-      }
-      g.posts.push(p);
-    }
-    return out;
+        return {
+          key: m.month,
+          label: label.charAt(0).toUpperCase() + label.slice(1),
+          count: m.count,
+          posts: loaded[m.month],
+        };
+      });
   });
 }

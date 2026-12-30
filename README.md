@@ -110,7 +110,7 @@ public/content/
 ├── sql/shop.sql, payroll.sql       # database mẫu cho ô SQL
 ├── covers/                         # ảnh bìa (auto/ được sinh tự động)
 ├── diagrams/<tên>.<vi|en>.svg      # hình minh họa song ngữ
-└── generated/                      # ⚙️ sinh tự động khi build (không commit)
+└── generated/                      # ⚙️ sinh tự động khi build (không commit): posts.json, archive/<tháng>.json, search.<lang>.json
 ```
 
 **Front matter:**
@@ -162,6 +162,31 @@ SELECT * FROM t;
 
 ---
 
+## 🗂️ Lưu trữ nội dung khi số bài tăng
+
+**Bài viết vẫn là Markdown trong Git**, nhưng chia làm hai nơi:
+
+| Nơi | Chứa gì | Ai ghi |
+|---|---|---|
+| nhánh `main` | code, bài bạn tự viết, lộ trình, cấu hình | bạn |
+| nhánh `bot-content` | bản tin hằng ngày, Tech Radar, ảnh bìa radar, `seen.json`, `radar-status.json` | bot (GitHub Actions) |
+
+Nhánh `bot-content` giữ đúng đường dẫn như trên site. Workflow deploy và `npm start` chép các file này đè lên `main` trước khi build (`scripts/bot-content.mjs pull`); trên `main` các đường dẫn đó nằm trong `.gitignore`. Nhờ vậy lịch sử `main` chỉ còn commit của bạn, và bạn không phải `git pull` mỗi ngày trước khi push.
+
+```bash
+npm run bot-content:pull      # lấy bài mới nhất của bot về máy (npm start tự chạy)
+npm run bot-content:migrate   # chỉ chạy MỘT lần: chuyển file bot đang nằm trên main sang nhánh bot-content
+```
+
+**Chỉ mục chia theo tháng.** Khi build, `scripts/build-content.mjs` tạo:
+
+- `generated/posts.json`: mọi bài bạn viết cùng 14 bản tin và 8 Tech Radar mới nhất. Trang tải file này lúc khởi động; nó chỉ lớn lên theo bài bạn viết, không theo bot.
+- `generated/archive/index.json`: danh sách tháng và số bài từng chuyên mục (vài trăm byte).
+- `generated/archive/<YYYY-MM>.json`: toàn bộ bài của một tháng, **chỉ tải khi cần**: trang Lưu trữ (2 tháng gần nhất, bấm để tải thêm), trang Tin tức / Tech Radar (nút "Xem thêm bài"), mở link một bản tin cũ, bookmark hoặc kết quả tìm kiếm trỏ tới bài cũ.
+- `generated/search.<lang>.json`: bài viết thường lấy toàn văn, còn bản tin và Tech Radar chỉ lấy tiêu đề và tóm tắt.
+
+---
+
 ## 🔒 Deploy (riêng tư) — Cloudflare Pages + Cloudflare Access
 
 Trang được host trên **Cloudflare Pages** và đặt sau **Cloudflare Access**: chỉ email được cho phép mới mở được trang (đăng nhập bằng mã OTP gửi qua email). Việc kiểm tra diễn ra ở máy chủ Cloudflare, nên cả HTML lẫn file bài viết (`content/posts/*.md`, `posts.json`) đều không tải được nếu chưa đăng nhập. Repo GitHub để **private**.
@@ -207,7 +232,7 @@ Bot nằm trong `scripts/tech-news/`, chạy mỗi ngày lúc 11:07 UTC (khoản
 3. **Xếp hạng và chọn** 22 tin: điểm = độ tin cậy nguồn + độ mới + điểm HN + số trang cùng đưa tin. Tối đa 3 tin mỗi nguồn, 5 tin mỗi mục (AI, Bảo mật, Dữ liệu & data engineering, Cloud, Phát triển phần mềm, Thiết bị & chip, Doanh nghiệp & chính sách).
 4. **Đọc nội dung** từng bài (dùng chung bộ crawl của Tech Radar: tôn trọng robots.txt, chỉ dùng văn bản để tóm tắt).
 5. **Gemini** dịch tiêu đề và viết tóm tắt 1–2 câu song ngữ, giọng trung tính; 4 tin tiêu điểm có thêm vài ý chính. Không có key thì giữ nguyên tiêu đề và mô tả gốc.
-6. **Đăng** `public/content/posts/tech-news-<ngày>.{vi,en}.md` (chuyên mục `tech-news`, ảnh bìa tự sinh), ghi các link đã đăng vào `seen.json` để hôm sau không lặp lại. Dưới 4 tin mới thì hôm đó không đăng.
+6. **Đăng** `public/content/posts/tech-news-<ngày>.{vi,en}.md` (chuyên mục `tech-news`, ảnh bìa tự sinh) lên nhánh **`bot-content`**, ghi các link đã đăng vào `seen.json` để hôm sau không lặp lại. Dưới 4 tin mới thì hôm đó không đăng.
 
 ```bash
 npm run news:dry                          # xem trước tin được chọn, không ghi file
@@ -244,7 +269,7 @@ Bot nằm trong `scripts/tech-radar/` (Node.js 22; bộ crawl dùng `@mozilla/re
 4. **Viết bài** song ngữ `public/content/posts/tech-radar-<ngày>.{vi,en}.md` (có front matter, chuyên mục `tech-radar`), gồm: biểu đồ tròn Mermaid, top nổi bật kèm "vì sao nên quan tâm", bảng bản phát hành, danh sách theo chủ đề và checklist việc nên làm. Bot cũng **vẽ ảnh bìa radar** dạng SVG.
 5. **Ghi nhớ** các link đã đăng trong `seen.json`, để tuần sau chỉ hiện thứ mới.
 6. **Ghi trạng thái** mỗi lần chạy vào `public/content/radar-status.json` (mỗi nguồn lấy được bao nhiêu mục, có lỗi gì không, có đăng bài không). Trang **Tech Radar** hiển thị ô **"Lần quét gần nhất"** từ file này. Trong tab Actions, mỗi lần chạy cũng có bảng tóm tắt ở trang **Summary**.
-7. **Commit và deploy** lại trang.
+7. **Commit lên nhánh `bot-content`** (không đụng `main`) và deploy lại trang.
 
 ```bash
 npm run radar:dry          # xem trước kết quả, không ghi file
@@ -255,7 +280,7 @@ node scripts/tech-radar/index.mjs --fixture=radar.json                  # chạy
 
 **Cấu hình trên GitHub:**
 
-- **Settings → Actions → General → Workflow permissions** → chọn **Read and write permissions**, để bot commit được bài mới.
+- **Settings → Actions → General → Workflow permissions** → chọn **Read and write permissions**, để bot đẩy được bài mới lên nhánh `bot-content`.
 - (Tùy chọn) Lấy API key miễn phí tại [Google AI Studio](https://aistudio.google.com/apikey), rồi vào **Settings → Secrets and variables → Actions → Secrets** thêm `GEMINI_API_KEY`. Khi có key, **Gemini** sẽ viết tóm tắt tiếng Việt/Anh cho từng mục và đoạn mở đầu tổng quan (trả về JSON theo schema cố định). Không có key thì bot giữ nguyên mô tả gốc tiếng Anh.
 - Khi Gemini báo quá tải (429/503), bot tự thử lại sau 5 giây và 15 giây, rồi chuyển sang model dự phòng (`GEMINI_FALLBACK_MODELS`, mặc định `gemini-flash-lite-latest`). Kết quả gọi Gemini hiện ở ô "Lần quét gần nhất".
 - (Tùy chọn) Mặc định bot dùng alias `gemini-flash-latest`, luôn trỏ tới model Flash mới nhất. Muốn cố định một model thì thêm **Variable** `GEMINI_MODEL` (ví dụ một model id trong [danh sách model](https://ai.google.dev/gemini-api/docs/models)).
@@ -307,7 +332,7 @@ scripts/
 
 **Điểm nên nhấn mạnh khi phỏng vấn:**
 
-1. **Content pipeline:** Markdown + front matter → chỉ mục, tìm kiếm, RSS; CI chặn deploy khi nội dung sai.
+1. **Content pipeline:** Markdown + front matter → chỉ mục khởi động nhỏ + kho chia theo tháng tải khi cần, tìm kiếm, RSS; CI chặn deploy khi nội dung sai; nội dung của bot tách sang nhánh `bot-content` bằng git plumbing (index tạm, `write-tree`, `commit-tree`).
 2. **Ô SQL nhúng:** fenced block `sql-run` được biến thành editor chạy SQLite trong trình duyệt, mỗi lần chạy trên database mới.
 3. **Hai bot nội dung** (tin tức hằng ngày, Tech Radar hằng tuần): nguồn độc lập (một nguồn lỗi không làm hỏng cả lần chạy), chấm điểm thang log, bộ lọc chống spam/lạc đề, crawl có tôn trọng robots.txt và bản quyền, Gemini có retry + model dự phòng, ghi trạng thái để quan sát.
 4. **CI/CD & bảo mật:** workflow tái sử dụng (`workflow_call` + `secrets: inherit`), quyền tối thiểu, concurrency, truyền input qua env để tránh script injection; deploy lên Cloudflare Pages và khóa bằng Cloudflare Access (zero trust) thay vì mật khẩu phía client.

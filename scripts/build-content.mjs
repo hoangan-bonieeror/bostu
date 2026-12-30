@@ -3,13 +3,17 @@
 //
 // Input : public/content/posts/<id>.<vi|en>.md   (front matter + Markdown)
 //         public/content/{categories,series,site}.json
-// Output: public/content/generated/posts.json     (post index used by the app)
-//         public/content/generated/search.<lang>.json (plain text for client-side search)
+// Output: public/content/generated/posts.json     (startup index: every article/note plus the
+//                                                    latest bot posts, so it stays small)
+//         public/content/generated/archive/index.json  (months, with post counts per category)
+//         public/content/generated/archive/<YYYY-MM>.json (every post of that month, loaded on demand)
+//         public/content/generated/search.<lang>.json (plain text for client-side search;
+//                                                    bot posts contribute title + summary only)
 //         public/content/covers/auto/<id>.svg      (cover for posts without one)
 //         public/feed.<lang>.xml                   (RSS)
 //
 // Runs automatically before `npm start` / `npm run build`. Exits 1 on content errors.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderCover } from './lib/cover.mjs';
@@ -23,6 +27,8 @@ const genDir = join(content, 'generated');
 const autoCovers = join(content, 'covers', 'auto');
 const LANGS = ['vi', 'en'];
 const TYPES = ['article', 'note', 'radar', 'news'];
+/** Bot categories: only their latest posts go into the startup index; the rest live in the archive. */
+const RECENT_BOT_POSTS = { 'tech-news': 14, 'tech-radar': 8 };
 
 const readJson = (f) => JSON.parse(readFileSync(join(content, f), 'utf8'));
 const categories = readJson('categories.json');
@@ -143,7 +149,12 @@ for (const [id, langs] of byId) {
       0,
     );
     entry.minutes[l] = Math.max(1, Math.round((text.split(' ').length + codeWords / 2) / 200));
-    search[l].push({ id, text: text.slice(0, 6000) });
+    // Daily digests are many and short-lived: title + summary is enough to find them.
+    const isBot = d.category in RECENT_BOT_POSTS;
+    search[l].push({
+      id,
+      text: isBot ? `${entry.title[l]}. ${entry.summary[l]}` : text.slice(0, 6000),
+    });
   }
   posts.push(entry);
 }
@@ -170,7 +181,8 @@ if (existsSync(join(content, 'roadmaps.json'))) {
     const nodeIds = new Set();
     for (const st of r.stages ?? [])
       for (const n of st.nodes ?? []) {
-        if (!n.id || nodeIds.has(n.id)) errors.push(`${where}: missing or duplicate node id "${n.id}"`);
+        if (!n.id || nodeIds.has(n.id))
+          errors.push(`${where}: missing or duplicate node id "${n.id}"`);
         nodeIds.add(n.id);
         if (!n.title?.vi || !n.title?.en) errors.push(`${where} › ${n.id}: title needs vi and en`);
         for (const pid of n.posts ?? [])
@@ -186,7 +198,42 @@ if (errors.length) {
 }
 
 // ---------- outputs ----------
-writeIfChanged(join(genDir, 'posts.json'), JSON.stringify(posts, null, 1) + '\n');
+// Startup index: all hand-written posts + the latest N of each bot category.
+const seenPerBot = {};
+const startup = posts.filter((p) => {
+  const cap = RECENT_BOT_POSTS[p.category];
+  if (cap === undefined) return true;
+  seenPerBot[p.category] = (seenPerBot[p.category] ?? 0) + 1;
+  return seenPerBot[p.category] <= cap;
+});
+writeIfChanged(join(genDir, 'posts.json'), JSON.stringify(startup, null, 1) + '\n');
+
+// Monthly archive: every post, one file per month, plus a small index of months.
+const archiveDir = join(genDir, 'archive');
+const months = new Map();
+for (const p of posts) {
+  const m = p.date.slice(0, 7);
+  if (!months.has(m)) months.set(m, []);
+  months.get(m).push(p);
+}
+const archiveIndex = {
+  total: posts.length,
+  totals: Object.fromEntries(
+    categories.map((c) => [c.id, posts.filter((p) => p.category === c.id).length]),
+  ),
+  months: [...months].map(([month, list]) => ({
+    month,
+    count: list.length,
+    categories: list.reduce((acc, p) => ((acc[p.category] = (acc[p.category] ?? 0) + 1), acc), {}),
+  })),
+};
+for (const [month, list] of months)
+  writeIfChanged(join(archiveDir, `${month}.json`), JSON.stringify(list) + '\n');
+writeIfChanged(join(archiveDir, 'index.json'), JSON.stringify(archiveIndex, null, 1) + '\n');
+// Remove files of months that no longer have posts.
+for (const f of existsSync(archiveDir) ? readdirSync(archiveDir) : [])
+  if (/^\d{4}-\d{2}\.json$/.test(f) && !months.has(f.slice(0, 7))) rmSync(join(archiveDir, f));
+
 for (const l of LANGS)
   writeIfChanged(join(genDir, `search.${l}.json`), JSON.stringify(search[l]) + '\n');
 
@@ -230,7 +277,7 @@ const counts = Object.fromEntries(
   categories.map((c) => [c.id, posts.filter((p) => p.category === c.id).length]),
 );
 console.log(
-  `✅ Content OK: ${posts.length} posts · ` +
+  `✅ Content OK: ${posts.length} posts (${startup.length} in the startup index, ${months.size} archive months) · ` +
     Object.entries(counts)
       .map(([k, v]) => `${k} ${v}`)
       .join(', '),

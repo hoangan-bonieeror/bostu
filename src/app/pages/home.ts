@@ -15,8 +15,9 @@ const PAGE = 9;
   template: `
     <section class="home-hero">
       <p class="hero-kicker">
-        <span class="dot"></span>neural.notebook · {{ content.posts().length }}
-        {{ i18n.t('common.posts') }}<span class="caret"></span>
+        <span class="dot"></span>neural.notebook ·
+        {{ content.archive().total || content.posts().length }} {{ i18n.t('common.posts')
+        }}<span class="caret"></span>
       </p>
       <h1 [appDecode]="i18n.t('home.title')"></h1>
       <p class="muted">{{ i18n.t('home.subtitle') }}</p>
@@ -166,7 +167,9 @@ export class HomePage {
   protected readonly cats = computed(() =>
     this.content.categories().map((c) => ({
       ...c,
-      count: this.content.posts().filter((p) => p.category === c.id).length,
+      count:
+        this.content.archive().totals[c.id] ??
+        this.content.posts().filter((p) => p.category === c.id).length,
     })),
   );
   protected readonly seriesList = computed(() =>

@@ -11,11 +11,13 @@
     "radar": "node scripts/tech-radar/index.mjs",
     "radar:dry": "node scripts/tech-radar/index.mjs --dry-run",
     "content": "node scripts/build-content.mjs",
-    "prestart": "node scripts/build-content.mjs",
+    "prestart": "node scripts/bot-content.mjs pull --quiet && node scripts/build-content.mjs",
     "prebuild": "node scripts/build-content.mjs",
     "new-post": "node scripts/new-post.mjs",
     "news": "node scripts/tech-news/index.mjs",
-    "news:dry": "node scripts/tech-news/index.mjs --dry-run"
+    "news:dry": "node scripts/tech-news/index.mjs --dry-run",
+    "bot-content:pull": "node scripts/bot-content.mjs pull",
+    "bot-content:migrate": "node scripts/bot-content.mjs migrate"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

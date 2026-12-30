@@ -243,7 +243,7 @@ import { DecodeText } from '../shared/decode-text';
           </aside>
         }
       </div>
-    } @else if (content.loaded()) {
+    } @else if (content.loaded() && metaChecked()) {
       <p class="muted">
         {{ i18n.t('common.notFound') }} <a routerLink="/">{{ i18n.t('common.backHome') }}</a>
       </p>
@@ -294,6 +294,8 @@ export class PostPage {
   protected readonly noteSaved = signal(false);
 
   protected readonly meta = computed(() => this.content.postById().get(this.id()));
+  /** True once we looked for this post in the archive (old bot posts aren't in the startup index). */
+  protected readonly metaChecked = signal(false);
   protected readonly category = computed(() =>
     this.content.categoryById().get(this.meta()?.category ?? ''),
   );
@@ -342,6 +344,13 @@ export class PostPage {
   private noteTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    effect(() => {
+      const id = this.id();
+      this.metaChecked.set(false);
+      this.content.ensurePosts([id]).finally(() => {
+        if (this.id() === id) this.metaChecked.set(true);
+      });
+    });
     // Reload when the post, language or theme changes (theme re-colors diagrams).
     effect(() => {
       const id = this.id();

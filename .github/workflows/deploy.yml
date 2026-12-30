@@ -50,6 +50,10 @@ jobs:
 
       - run: npm ci
 
+      # Bot posts (news, Tech Radar) are kept on the bot-content branch; overlay them.
+      - name: Load bot output
+        run: node scripts/bot-content.mjs pull
+
       - name: Validate posts and build the index
         run: npm run content
 
