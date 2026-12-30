@@ -22,6 +22,7 @@ export function initialState(): AppState {
     read: {},
     bookmarks: {},
     notes: {},
+    roadmapDone: {},
   };
 }
 
@@ -35,6 +36,7 @@ function normalize(raw: unknown): AppState {
     read: s.read ?? {},
     bookmarks: s.bookmarks ?? {},
     notes: s.notes ?? {},
+    roadmapDone: s.roadmapDone ?? {},
   };
 }
 
@@ -123,6 +125,16 @@ export class StoreService {
       if (text.trim()) notes[id] = { text, updated: new Date().toISOString() };
       else delete notes[id];
       return { ...s, notes };
+    });
+  }
+
+  /** Mark a roadmap topic as known (or undo it), independently of reading its posts. */
+  toggleRoadmapNode(key: string) {
+    this._state.update((s) => {
+      const roadmapDone = { ...s.roadmapDone };
+      if (roadmapDone[key]) delete roadmapDone[key];
+      else roadmapDone[key] = new Date().toISOString();
+      return { ...s, roadmapDone };
     });
   }
 

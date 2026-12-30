@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService } from '../core/content.service';
+import { RoadmapService } from '../core/roadmap';
 import { I18n } from '../core/i18n';
 import { BOT_CATEGORIES, NEWS_CATEGORY, RADAR_CATEGORY } from '../core/models';
 import { PostCard } from '../shared/post-card';
@@ -57,6 +58,28 @@ const PAGE = 9;
               <span class="news-mini-sum">{{ i18n.pick(n.summary) }}</span>
             </a>
             <a class="small" [routerLink]="['/c', newsId]">{{ i18n.t('home.allNews') }} →</a>
+          </div>
+        }
+        @if (rm.views().length) {
+          <div class="side-block">
+            <h3 class="side-title">🧭 {{ i18n.t('home.roadmap') }}</h3>
+            <ul class="side-roadmaps">
+              @for (v of rm.views(); track v.roadmap.id) {
+                <li>
+                  <a
+                    [routerLink]="['/roadmap', v.roadmap.id]"
+                    [style.--c1]="v.roadmap.colors[0]"
+                    [style.--c2]="v.roadmap.colors[1]"
+                  >
+                    <span class="side-rm-row">
+                      <span>{{ v.roadmap.icon }} {{ i18n.pick(v.roadmap.title) }}</span>
+                      <span class="side-rm-pct">{{ v.percent }}%</span>
+                    </span>
+                    <span class="side-rm-bar"><span [style.width.%]="v.percent"></span></span>
+                  </a>
+                </li>
+              }
+            </ul>
           </div>
         }
         @if (radar(); as r) {
@@ -120,6 +143,7 @@ const PAGE = 9;
 export class HomePage {
   protected readonly i18n = inject(I18n);
   protected readonly content = inject(ContentService);
+  protected readonly rm = inject(RoadmapService);
   protected readonly PAGE = PAGE;
   protected readonly shown = signal(PAGE);
 

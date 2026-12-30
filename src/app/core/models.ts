@@ -40,6 +40,35 @@ export interface PostMeta {
   minutes: { vi: number; en: number };
 }
 
+/** A learning roadmap (public/content/roadmaps.json): stages of topics, each linked to posts. */
+export interface RoadmapNode {
+  id: string;
+  title: I18nText;
+  desc: I18nText;
+  /** Posts picked by hand for this topic. */
+  posts: string[];
+  /** Posts carrying any of these tags are linked automatically (bot posts excluded). */
+  tags: string[];
+  /** Nice to know; not counted in the roadmap's progress. */
+  optional?: boolean;
+}
+
+export interface RoadmapStage {
+  id: string;
+  title: I18nText;
+  desc: I18nText;
+  nodes: RoadmapNode[];
+}
+
+export interface Roadmap {
+  id: string;
+  icon: string;
+  colors: [string, string];
+  title: I18nText;
+  desc: I18nText;
+  stages: RoadmapStage[];
+}
+
 export interface SiteInfo {
   title: string;
   url: string;
@@ -86,4 +115,6 @@ export interface AppState {
   bookmarks: Record<string, string>;
   /** postId -> personal note */
   notes: Record<string, PostNote>;
+  /** "<roadmapId>/<nodeId>" -> ISO date the reader marked the topic as known */
+  roadmapDone: Record<string, string>;
 }

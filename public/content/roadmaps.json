@@ -1,0 +1,1271 @@
+[
+  {
+    "id": "backend",
+    "icon": "🔌",
+    "colors": [
+      "#2563eb",
+      "#22d3ee"
+    ],
+    "title": {
+      "vi": "Backend Engineer",
+      "en": "Backend Engineer"
+    },
+    "desc": {
+      "vi": "Từ HTTP tới vận hành hệ thống: API, database, cache, CI/CD và bảo mật.",
+      "en": "From HTTP to running systems in production: APIs, databases, caching, CI/CD and security."
+    },
+    "stages": [
+      {
+        "id": "web",
+        "title": {
+          "vi": "Nền tảng web",
+          "en": "Web foundations"
+        },
+        "desc": {
+          "vi": "Hiểu một request đi từ trình duyệt tới server như thế nào.",
+          "en": "How a request travels from the browser to your server."
+        },
+        "nodes": [
+          {
+            "id": "http",
+            "title": {
+              "vi": "HTTP & HTTPS",
+              "en": "HTTP & HTTPS"
+            },
+            "desc": {
+              "vi": "Method, status code, header, TLS, CORS.",
+              "en": "Methods, status codes, headers, TLS, CORS."
+            },
+            "posts": [
+              "http-fundamentals"
+            ],
+            "tags": [
+              "http",
+              "tls",
+              "cors"
+            ]
+          },
+          {
+            "id": "networking",
+            "title": {
+              "vi": "DNS & mạng cơ bản",
+              "en": "DNS & networking basics"
+            },
+            "desc": {
+              "vi": "DNS, TCP/UDP, proxy, reverse proxy.",
+              "en": "DNS, TCP/UDP, proxies and reverse proxies."
+            },
+            "posts": [],
+            "tags": [
+              "dns",
+              "tcp",
+              "networking",
+              "proxy"
+            ]
+          },
+          {
+            "id": "linux-git",
+            "title": {
+              "vi": "Linux & Git",
+              "en": "Linux & Git"
+            },
+            "desc": {
+              "vi": "Dòng lệnh, process, quyền file, làm việc nhóm với Git.",
+              "en": "Command line, processes, permissions, working with Git."
+            },
+            "posts": [],
+            "tags": [
+              "linux",
+              "git",
+              "shell"
+            ],
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "api",
+        "title": {
+          "vi": "Thiết kế API",
+          "en": "API design"
+        },
+        "desc": {
+          "vi": "Hợp đồng giữa client và server.",
+          "en": "The contract between clients and your server."
+        },
+        "nodes": [
+          {
+            "id": "rest",
+            "title": {
+              "vi": "REST API",
+              "en": "REST APIs"
+            },
+            "desc": {
+              "vi": "Tài nguyên, phân trang, lỗi, idempotency.",
+              "en": "Resources, pagination, errors, idempotency."
+            },
+            "posts": [
+              "rest-api-design"
+            ],
+            "tags": [
+              "rest-api",
+              "api-design",
+              "idempotency"
+            ]
+          },
+          {
+            "id": "auth",
+            "title": {
+              "vi": "Xác thực & phân quyền",
+              "en": "Authentication & authorization"
+            },
+            "desc": {
+              "vi": "Session, JWT, OAuth 2.0, phân quyền.",
+              "en": "Sessions, JWT, OAuth 2.0, permissions."
+            },
+            "posts": [
+              "auth-sessions-jwt"
+            ],
+            "tags": [
+              "auth",
+              "jwt",
+              "oauth"
+            ]
+          },
+          {
+            "id": "rpc",
+            "title": {
+              "vi": "GraphQL & gRPC",
+              "en": "GraphQL & gRPC"
+            },
+            "desc": {
+              "vi": "Khi nào REST chưa đủ.",
+              "en": "When REST is not enough."
+            },
+            "posts": [],
+            "tags": [
+              "graphql",
+              "grpc"
+            ],
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "data",
+        "title": {
+          "vi": "Database",
+          "en": "Databases"
+        },
+        "desc": {
+          "vi": "Lưu dữ liệu đúng và truy vấn nhanh.",
+          "en": "Storing data correctly and querying it fast."
+        },
+        "nodes": [
+          {
+            "id": "sql",
+            "title": {
+              "vi": "SQL",
+              "en": "SQL"
+            },
+            "desc": {
+              "vi": "JOIN, GROUP BY, window function.",
+              "en": "JOINs, GROUP BY, window functions."
+            },
+            "posts": [
+              "sql-essentials"
+            ],
+            "tags": [
+              "sql",
+              "join",
+              "window-functions"
+            ]
+          },
+          {
+            "id": "schema",
+            "title": {
+              "vi": "Thiết kế schema",
+              "en": "Schema design"
+            },
+            "desc": {
+              "vi": "Chuẩn hóa, ERD, ràng buộc, lịch sử dữ liệu.",
+              "en": "Normalization, ERDs, constraints, history."
+            },
+            "posts": [
+              "normalization-1nf-to-3nf",
+              "payroll-schema-design"
+            ],
+            "tags": [
+              "normalization",
+              "schema-design",
+              "erd"
+            ]
+          },
+          {
+            "id": "indexes",
+            "title": {
+              "vi": "Index & transaction",
+              "en": "Indexes & transactions"
+            },
+            "desc": {
+              "vi": "B-tree, ACID, mức cô lập, N+1 với ORM.",
+              "en": "B-trees, ACID, isolation levels, ORM N+1."
+            },
+            "posts": [
+              "indexes-transactions"
+            ],
+            "tags": [
+              "index",
+              "transactions",
+              "acid",
+              "orm"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "scale",
+        "title": {
+          "vi": "Hiệu năng",
+          "en": "Performance"
+        },
+        "desc": {
+          "vi": "Làm hệ thống nhanh hơn và chịu tải tốt hơn.",
+          "en": "Making the system faster and able to take more load."
+        },
+        "nodes": [
+          {
+            "id": "caching",
+            "title": {
+              "vi": "Caching",
+              "en": "Caching"
+            },
+            "desc": {
+              "vi": "Cache-aside, TTL, invalidation, Redis.",
+              "en": "Cache-aside, TTLs, invalidation, Redis."
+            },
+            "posts": [
+              "caching-strategies"
+            ],
+            "tags": [
+              "caching",
+              "redis"
+            ]
+          },
+          {
+            "id": "queues",
+            "title": {
+              "vi": "Message queue & xử lý bất đồng bộ",
+              "en": "Message queues & async work"
+            },
+            "desc": {
+              "vi": "Job nền, event, at-least-once, outbox.",
+              "en": "Background jobs, events, at-least-once, outbox."
+            },
+            "posts": [],
+            "tags": [
+              "queue",
+              "kafka",
+              "rabbitmq",
+              "event-driven",
+              "async"
+            ]
+          },
+          {
+            "id": "rate-limit",
+            "title": {
+              "vi": "Rate limiting",
+              "en": "Rate limiting"
+            },
+            "desc": {
+              "vi": "Bảo vệ API khỏi quá tải.",
+              "en": "Protecting APIs from overload."
+            },
+            "posts": [],
+            "tags": [
+              "rate-limiting"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ops",
+        "title": {
+          "vi": "Vận hành",
+          "en": "Operations"
+        },
+        "desc": {
+          "vi": "Đưa code lên production và giữ nó chạy ổn.",
+          "en": "Shipping code to production and keeping it healthy."
+        },
+        "nodes": [
+          {
+            "id": "cicd",
+            "title": {
+              "vi": "CI/CD",
+              "en": "CI/CD"
+            },
+            "desc": {
+              "vi": "Pipeline build, test, deploy tự động.",
+              "en": "Automated build, test and deploy pipelines."
+            },
+            "posts": [
+              "cicd-commit-to-production"
+            ],
+            "tags": [
+              "ci-cd",
+              "github-actions",
+              "pipeline"
+            ]
+          },
+          {
+            "id": "deploy",
+            "title": {
+              "vi": "Chiến lược triển khai",
+              "en": "Deployment strategies"
+            },
+            "desc": {
+              "vi": "Blue-green, canary, feature flag, rollback.",
+              "en": "Blue-green, canary, feature flags, rollback."
+            },
+            "posts": [
+              "deployment-strategies"
+            ],
+            "tags": [
+              "deployment",
+              "blue-green",
+              "canary",
+              "feature-flags"
+            ]
+          },
+          {
+            "id": "containers",
+            "title": {
+              "vi": "Docker & Kubernetes",
+              "en": "Docker & Kubernetes"
+            },
+            "desc": {
+              "vi": "Đóng gói và điều phối container.",
+              "en": "Packaging and orchestrating containers."
+            },
+            "posts": [],
+            "tags": [
+              "docker",
+              "kubernetes",
+              "containers"
+            ]
+          },
+          {
+            "id": "observability",
+            "title": {
+              "vi": "Observability",
+              "en": "Observability"
+            },
+            "desc": {
+              "vi": "Log, metric, trace, cảnh báo.",
+              "en": "Logs, metrics, traces, alerting."
+            },
+            "posts": [],
+            "tags": [
+              "observability",
+              "logging",
+              "metrics",
+              "tracing",
+              "opentelemetry"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "title": {
+          "vi": "Bảo mật & doanh nghiệp",
+          "en": "Security & enterprise"
+        },
+        "desc": {
+          "vi": "Những gì hệ thống thật cần thêm.",
+          "en": "What real systems need on top."
+        },
+        "nodes": [
+          {
+            "id": "owasp",
+            "title": {
+              "vi": "Bảo mật ứng dụng",
+              "en": "Application security"
+            },
+            "desc": {
+              "vi": "OWASP Top 10, secret, phân quyền theo tài nguyên.",
+              "en": "OWASP Top 10, secrets, per-resource authorization."
+            },
+            "posts": [],
+            "tags": [
+              "security",
+              "owasp"
+            ]
+          },
+          {
+            "id": "sso",
+            "title": {
+              "vi": "SSO trong doanh nghiệp",
+              "en": "Enterprise SSO"
+            },
+            "desc": {
+              "vi": "SAML, OIDC, LDAP, SCIM.",
+              "en": "SAML, OIDC, LDAP, SCIM."
+            },
+            "posts": [
+              "enterprise-sso-saml-oidc-ldap"
+            ],
+            "tags": [
+              "sso",
+              "saml",
+              "oidc",
+              "ldap",
+              "scim"
+            ]
+          },
+          {
+            "id": "integration",
+            "title": {
+              "vi": "Tích hợp hệ thống",
+              "en": "System integration"
+            },
+            "desc": {
+              "vi": "ERP, CRM, HRM nói chuyện với nhau ra sao.",
+              "en": "How ERP, CRM and HRM systems talk to each other."
+            },
+            "posts": [
+              "enterprise-systems-map"
+            ],
+            "tags": [
+              "integration",
+              "erp",
+              "crm"
+            ],
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data-engineering",
+    "icon": "📊",
+    "colors": [
+      "#0f766e",
+      "#a78bfa"
+    ],
+    "title": {
+      "vi": "Data Engineer",
+      "en": "Data Engineer"
+    },
+    "desc": {
+      "vi": "Đưa dữ liệu từ nguồn tới kho phân tích: mô hình hóa, pipeline, Spark, streaming và vận hành.",
+      "en": "Moving data from sources to analytics: modeling, pipelines, Spark, streaming and operations."
+    },
+    "stages": [
+      {
+        "id": "foundations",
+        "title": {
+          "vi": "Nền tảng",
+          "en": "Foundations"
+        },
+        "desc": {
+          "vi": "Ngôn ngữ làm việc hằng ngày của data engineer.",
+          "en": "The everyday languages of a data engineer."
+        },
+        "nodes": [
+          {
+            "id": "sql",
+            "title": {
+              "vi": "SQL nâng cao",
+              "en": "Advanced SQL"
+            },
+            "desc": {
+              "vi": "JOIN, CTE, window function, đọc query plan.",
+              "en": "JOINs, CTEs, window functions, query plans."
+            },
+            "posts": [
+              "sql-essentials"
+            ],
+            "tags": [
+              "sql",
+              "window-functions"
+            ]
+          },
+          {
+            "id": "python",
+            "title": {
+              "vi": "Python cho dữ liệu",
+              "en": "Python for data"
+            },
+            "desc": {
+              "vi": "pandas, Polars, đọc/ghi CSV, Parquet.",
+              "en": "pandas, Polars, reading/writing CSV and Parquet."
+            },
+            "posts": [],
+            "tags": [
+              "pandas",
+              "polars",
+              "dataframe"
+            ]
+          },
+          {
+            "id": "complexity",
+            "title": {
+              "vi": "Độ phức tạp thuật toán",
+              "en": "Algorithmic complexity"
+            },
+            "desc": {
+              "vi": "Ước lượng chi phí khi dữ liệu lớn dần.",
+              "en": "Estimating cost as data grows."
+            },
+            "posts": [
+              "big-o-in-practice"
+            ],
+            "tags": [
+              "big-o",
+              "complexity"
+            ],
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "modeling",
+        "title": {
+          "vi": "Mô hình hóa dữ liệu",
+          "en": "Data modeling"
+        },
+        "desc": {
+          "vi": "Cấu trúc dữ liệu cho cả ghi lẫn phân tích.",
+          "en": "Structuring data for writing and for analytics."
+        },
+        "nodes": [
+          {
+            "id": "normalization",
+            "title": {
+              "vi": "Chuẩn hóa (OLTP)",
+              "en": "Normalization (OLTP)"
+            },
+            "desc": {
+              "vi": "1NF–3NF cho hệ thống giao dịch.",
+              "en": "1NF–3NF for transactional systems."
+            },
+            "posts": [
+              "normalization-1nf-to-3nf"
+            ],
+            "tags": [
+              "normalization",
+              "erd"
+            ]
+          },
+          {
+            "id": "dimensional",
+            "title": {
+              "vi": "Dimensional modeling",
+              "en": "Dimensional modeling"
+            },
+            "desc": {
+              "vi": "Star schema, fact, dimension.",
+              "en": "Star schemas, facts and dimensions."
+            },
+            "posts": [],
+            "tags": [
+              "star-schema",
+              "dimensional-modeling",
+              "data-warehouse"
+            ]
+          },
+          {
+            "id": "history",
+            "title": {
+              "vi": "Lịch sử dữ liệu & SCD",
+              "en": "Data history & SCD"
+            },
+            "desc": {
+              "vi": "Effective dating, slowly changing dimension.",
+              "en": "Effective dating, slowly changing dimensions."
+            },
+            "posts": [
+              "payroll-schema-design"
+            ],
+            "tags": [
+              "effective-dating",
+              "scd"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "storage",
+        "title": {
+          "vi": "Lưu trữ",
+          "en": "Storage"
+        },
+        "desc": {
+          "vi": "Chọn nơi chứa dữ liệu phù hợp.",
+          "en": "Choosing where data lives."
+        },
+        "nodes": [
+          {
+            "id": "oltp",
+            "title": {
+              "vi": "Database giao dịch",
+              "en": "Transactional databases"
+            },
+            "desc": {
+              "vi": "Index, transaction: hiểu hệ thống nguồn.",
+              "en": "Indexes and transactions: understand your sources."
+            },
+            "posts": [
+              "indexes-transactions"
+            ],
+            "tags": [
+              "index",
+              "transactions"
+            ]
+          },
+          {
+            "id": "warehouse",
+            "title": {
+              "vi": "Warehouse & lakehouse",
+              "en": "Warehouses & lakehouses"
+            },
+            "desc": {
+              "vi": "BigQuery, Snowflake, Iceberg, Delta Lake.",
+              "en": "BigQuery, Snowflake, Iceberg, Delta Lake."
+            },
+            "posts": [],
+            "tags": [
+              "lakehouse",
+              "data-warehouse",
+              "iceberg",
+              "delta-lake",
+              "bigquery",
+              "snowflake"
+            ]
+          },
+          {
+            "id": "formats",
+            "title": {
+              "vi": "Định dạng file",
+              "en": "File formats"
+            },
+            "desc": {
+              "vi": "CSV, JSON, Parquet, Avro: khi nào dùng gì.",
+              "en": "CSV, JSON, Parquet, Avro: when to use which."
+            },
+            "posts": [],
+            "tags": [
+              "parquet",
+              "avro",
+              "file-formats"
+            ],
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "pipelines",
+        "title": {
+          "vi": "Pipeline",
+          "en": "Pipelines"
+        },
+        "desc": {
+          "vi": "Di chuyển và biến đổi dữ liệu đáng tin cậy.",
+          "en": "Moving and transforming data reliably."
+        },
+        "nodes": [
+          {
+            "id": "etl",
+            "title": {
+              "vi": "ETL & ELT",
+              "en": "ETL & ELT"
+            },
+            "desc": {
+              "vi": "Batch, incremental load, idempotent pipeline.",
+              "en": "Batch, incremental loads, idempotent pipelines."
+            },
+            "posts": [],
+            "tags": [
+              "etl",
+              "elt",
+              "data-pipeline"
+            ]
+          },
+          {
+            "id": "airflow",
+            "title": {
+              "vi": "Điều phối với Airflow",
+              "en": "Orchestration with Airflow"
+            },
+            "desc": {
+              "vi": "DAG, lịch chạy, retry, backfill.",
+              "en": "DAGs, schedules, retries, backfills."
+            },
+            "posts": [],
+            "tags": [
+              "airflow",
+              "orchestration"
+            ]
+          },
+          {
+            "id": "dbt",
+            "title": {
+              "vi": "Biến đổi với dbt",
+              "en": "Transformations with dbt"
+            },
+            "desc": {
+              "vi": "Model, test, tài liệu hóa trong SQL.",
+              "en": "Models, tests and docs in SQL."
+            },
+            "posts": [],
+            "tags": [
+              "dbt",
+              "analytics-engineering"
+            ]
+          },
+          {
+            "id": "quality",
+            "title": {
+              "vi": "Chất lượng dữ liệu",
+              "en": "Data quality"
+            },
+            "desc": {
+              "vi": "Kiểm tra schema, null, trùng lặp, freshness.",
+              "en": "Schema, null, duplicate and freshness checks."
+            },
+            "posts": [],
+            "tags": [
+              "data-quality",
+              "data-testing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bigdata",
+        "title": {
+          "vi": "Big data & streaming",
+          "en": "Big data & streaming"
+        },
+        "desc": {
+          "vi": "Khi một máy không còn đủ.",
+          "en": "When one machine is not enough."
+        },
+        "nodes": [
+          {
+            "id": "spark",
+            "title": {
+              "vi": "Apache Spark",
+              "en": "Apache Spark"
+            },
+            "desc": {
+              "vi": "DataFrame phân tán, partition, shuffle.",
+              "en": "Distributed DataFrames, partitions, shuffles."
+            },
+            "posts": [],
+            "tags": [
+              "spark",
+              "pyspark"
+            ]
+          },
+          {
+            "id": "streaming",
+            "title": {
+              "vi": "Kafka & streaming",
+              "en": "Kafka & streaming"
+            },
+            "desc": {
+              "vi": "Topic, consumer group, xử lý theo thời gian thực.",
+              "en": "Topics, consumer groups, real-time processing."
+            },
+            "posts": [],
+            "tags": [
+              "kafka",
+              "streaming",
+              "flink",
+              "event-driven"
+            ]
+          },
+          {
+            "id": "cdc",
+            "title": {
+              "vi": "Change data capture",
+              "en": "Change data capture"
+            },
+            "desc": {
+              "vi": "Đọc thay đổi từ database nguồn.",
+              "en": "Capturing changes from source databases."
+            },
+            "posts": [],
+            "tags": [
+              "cdc",
+              "debezium"
+            ],
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "ops",
+        "title": {
+          "vi": "Vận hành dữ liệu",
+          "en": "DataOps"
+        },
+        "desc": {
+          "vi": "Giữ nền tảng dữ liệu chạy ổn và tiết kiệm.",
+          "en": "Keeping the data platform healthy and affordable."
+        },
+        "nodes": [
+          {
+            "id": "cicd",
+            "title": {
+              "vi": "CI/CD cho dữ liệu",
+              "en": "CI/CD for data"
+            },
+            "desc": {
+              "vi": "Test và deploy pipeline tự động.",
+              "en": "Testing and deploying pipelines automatically."
+            },
+            "posts": [
+              "cicd-commit-to-production"
+            ],
+            "tags": [
+              "ci-cd",
+              "github-actions"
+            ]
+          },
+          {
+            "id": "cloud",
+            "title": {
+              "vi": "Nền tảng dữ liệu trên cloud",
+              "en": "Cloud data platforms"
+            },
+            "desc": {
+              "vi": "Databricks, Snowflake, BigQuery: chi phí và vận hành.",
+              "en": "Databricks, Snowflake, BigQuery: cost and operations."
+            },
+            "posts": [],
+            "tags": [
+              "databricks",
+              "snowflake",
+              "bigquery",
+              "cloud"
+            ]
+          },
+          {
+            "id": "governance",
+            "title": {
+              "vi": "Quản trị dữ liệu",
+              "en": "Data governance"
+            },
+            "desc": {
+              "vi": "Quyền truy cập, lineage, dữ liệu cá nhân.",
+              "en": "Access control, lineage, personal data."
+            },
+            "posts": [],
+            "tags": [
+              "governance",
+              "lineage",
+              "privacy"
+            ],
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "system-design",
+    "icon": "🏗️",
+    "colors": [
+      "#7c3aed",
+      "#f59e0b"
+    ],
+    "title": {
+      "vi": "System Design",
+      "en": "System Design"
+    },
+    "desc": {
+      "vi": "Các khối xây dựng của hệ thống lớn và cách ghép chúng lại qua các case study.",
+      "en": "The building blocks of large systems and how to combine them, through case studies."
+    },
+    "stages": [
+      {
+        "id": "basics",
+        "title": {
+          "vi": "Nền tảng",
+          "en": "Fundamentals"
+        },
+        "desc": {
+          "vi": "Tư duy mở rộng hệ thống từng bước.",
+          "en": "Thinking about scale step by step."
+        },
+        "nodes": [
+          {
+            "id": "scaling",
+            "title": {
+              "vi": "Mở rộng từ một server",
+              "en": "Scaling from one server"
+            },
+            "desc": {
+              "vi": "Scale dọc, scale ngang, stateless.",
+              "en": "Vertical vs horizontal scaling, statelessness."
+            },
+            "posts": [
+              "scaling-from-one-server"
+            ],
+            "tags": [
+              "scalability"
+            ]
+          },
+          {
+            "id": "estimation",
+            "title": {
+              "vi": "Ước lượng nhanh",
+              "en": "Back-of-the-envelope estimation"
+            },
+            "desc": {
+              "vi": "QPS, dung lượng, băng thông.",
+              "en": "QPS, storage, bandwidth."
+            },
+            "posts": [
+              "design-url-shortener"
+            ],
+            "tags": [
+              "estimation",
+              "capacity-planning"
+            ]
+          },
+          {
+            "id": "complexity",
+            "title": {
+              "vi": "Độ phức tạp",
+              "en": "Complexity"
+            },
+            "desc": {
+              "vi": "Big-O khi dữ liệu và lưu lượng tăng.",
+              "en": "Big-O as data and traffic grow."
+            },
+            "posts": [
+              "big-o-in-practice"
+            ],
+            "tags": [
+              "big-o"
+            ],
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "blocks",
+        "title": {
+          "vi": "Khối xây dựng",
+          "en": "Building blocks"
+        },
+        "desc": {
+          "vi": "Những thành phần xuất hiện ở gần như mọi hệ thống.",
+          "en": "Components that show up in almost every system."
+        },
+        "nodes": [
+          {
+            "id": "lb",
+            "title": {
+              "vi": "Load balancer",
+              "en": "Load balancers"
+            },
+            "desc": {
+              "vi": "Phân tải, health check, sticky session.",
+              "en": "Spreading load, health checks, sticky sessions."
+            },
+            "posts": [
+              "scaling-from-one-server"
+            ],
+            "tags": [
+              "load-balancer"
+            ]
+          },
+          {
+            "id": "cache",
+            "title": {
+              "vi": "Cache & CDN",
+              "en": "Caches & CDNs"
+            },
+            "desc": {
+              "vi": "Giảm tải database và độ trễ.",
+              "en": "Cutting database load and latency."
+            },
+            "posts": [
+              "caching-strategies"
+            ],
+            "tags": [
+              "caching",
+              "cdn",
+              "redis"
+            ]
+          },
+          {
+            "id": "replication",
+            "title": {
+              "vi": "Replication & sharding",
+              "en": "Replication & sharding"
+            },
+            "desc": {
+              "vi": "Đọc nhiều, ghi nhiều, chia dữ liệu.",
+              "en": "Read replicas, write scaling, partitioning data."
+            },
+            "posts": [
+              "scaling-from-one-server"
+            ],
+            "tags": [
+              "replication",
+              "sharding",
+              "partitioning"
+            ]
+          },
+          {
+            "id": "mq",
+            "title": {
+              "vi": "Message queue",
+              "en": "Message queues"
+            },
+            "desc": {
+              "vi": "Tách thành phần, xử lý bất đồng bộ.",
+              "en": "Decoupling components, async processing."
+            },
+            "posts": [],
+            "tags": [
+              "queue",
+              "kafka",
+              "event-driven"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "data",
+        "title": {
+          "vi": "Dữ liệu & nhất quán",
+          "en": "Data & consistency"
+        },
+        "desc": {
+          "vi": "Chọn kho dữ liệu và mức nhất quán phù hợp.",
+          "en": "Choosing data stores and consistency levels."
+        },
+        "nodes": [
+          {
+            "id": "sql-nosql",
+            "title": {
+              "vi": "SQL hay NoSQL",
+              "en": "SQL vs NoSQL"
+            },
+            "desc": {
+              "vi": "Mô hình dữ liệu và kiểu truy vấn quyết định.",
+              "en": "Let data model and access patterns decide."
+            },
+            "posts": [],
+            "tags": [
+              "nosql",
+              "database-selection"
+            ]
+          },
+          {
+            "id": "consistency",
+            "title": {
+              "vi": "CAP & nhất quán",
+              "en": "CAP & consistency"
+            },
+            "desc": {
+              "vi": "Strong, eventual, quorum.",
+              "en": "Strong, eventual, quorum."
+            },
+            "posts": [],
+            "tags": [
+              "cap",
+              "consistency",
+              "distributed-systems"
+            ]
+          },
+          {
+            "id": "transactions",
+            "title": {
+              "vi": "Transaction & index",
+              "en": "Transactions & indexes"
+            },
+            "desc": {
+              "vi": "Đảm bảo đúng khi nhiều request cùng ghi.",
+              "en": "Staying correct under concurrent writes."
+            },
+            "posts": [
+              "indexes-transactions"
+            ],
+            "tags": [
+              "transactions",
+              "acid"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "reliability",
+        "title": {
+          "vi": "API & độ tin cậy",
+          "en": "APIs & reliability"
+        },
+        "desc": {
+          "vi": "Hệ thống chịu lỗi và dễ dùng.",
+          "en": "Systems that tolerate failure and are easy to use."
+        },
+        "nodes": [
+          {
+            "id": "api",
+            "title": {
+              "vi": "Thiết kế API",
+              "en": "API design"
+            },
+            "desc": {
+              "vi": "Hợp đồng ổn định, phân trang, phiên bản.",
+              "en": "Stable contracts, pagination, versioning."
+            },
+            "posts": [
+              "rest-api-design"
+            ],
+            "tags": [
+              "api-design"
+            ]
+          },
+          {
+            "id": "idempotency",
+            "title": {
+              "vi": "Idempotency & retry",
+              "en": "Idempotency & retries"
+            },
+            "desc": {
+              "vi": "Gọi lại an toàn khi mạng chập chờn.",
+              "en": "Retrying safely over flaky networks."
+            },
+            "posts": [
+              "rest-api-design"
+            ],
+            "tags": [
+              "idempotency",
+              "retries"
+            ]
+          },
+          {
+            "id": "rate-limiter",
+            "title": {
+              "vi": "Rate limiter",
+              "en": "Rate limiters"
+            },
+            "desc": {
+              "vi": "Token bucket, sliding window.",
+              "en": "Token bucket, sliding window."
+            },
+            "posts": [],
+            "tags": [
+              "rate-limiting"
+            ]
+          },
+          {
+            "id": "rollout",
+            "title": {
+              "vi": "Triển khai an toàn",
+              "en": "Safe rollouts"
+            },
+            "desc": {
+              "vi": "Canary, feature flag, rollback.",
+              "en": "Canaries, feature flags, rollback."
+            },
+            "posts": [
+              "deployment-strategies"
+            ],
+            "tags": [
+              "canary",
+              "feature-flags"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cases",
+        "title": {
+          "vi": "Case study",
+          "en": "Case studies"
+        },
+        "desc": {
+          "vi": "Ghép các khối lại thành hệ thống hoàn chỉnh.",
+          "en": "Putting the blocks together into complete systems."
+        },
+        "nodes": [
+          {
+            "id": "url-shortener",
+            "title": {
+              "vi": "Dịch vụ rút gọn URL",
+              "en": "URL shortener"
+            },
+            "desc": {
+              "vi": "Base62, cache, phân tích click.",
+              "en": "Base62, caching, click analytics."
+            },
+            "posts": [
+              "design-url-shortener"
+            ],
+            "tags": [
+              "case-study"
+            ]
+          },
+          {
+            "id": "news-feed",
+            "title": {
+              "vi": "News feed",
+              "en": "News feed"
+            },
+            "desc": {
+              "vi": "Fan-out on write hay on read.",
+              "en": "Fan-out on write vs on read."
+            },
+            "posts": [],
+            "tags": [
+              "news-feed"
+            ]
+          },
+          {
+            "id": "chat",
+            "title": {
+              "vi": "Hệ thống chat",
+              "en": "Chat system"
+            },
+            "desc": {
+              "vi": "WebSocket, lưu tin nhắn, trạng thái online.",
+              "en": "WebSockets, message storage, presence."
+            },
+            "posts": [],
+            "tags": [
+              "chat",
+              "websocket"
+            ]
+          },
+          {
+            "id": "notification",
+            "title": {
+              "vi": "Hệ thống thông báo",
+              "en": "Notification system"
+            },
+            "desc": {
+              "vi": "Push, email, SMS, hàng đợi và retry.",
+              "en": "Push, email, SMS, queues and retries."
+            },
+            "posts": [],
+            "tags": [
+              "notification"
+            ],
+            "optional": true
+          }
+        ]
+      }
+    ]
+  }
+]

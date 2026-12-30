@@ -21,6 +21,7 @@ import { TocItem, renderMarkdown, renderMermaid } from '../core/markdown';
 import { PostMeta } from '../core/models';
 import { mountSqlRunners } from '../core/sql-runner';
 import { StoreService } from '../core/store.service';
+import { RoadmapService } from '../core/roadmap';
 import { PostCard } from '../shared/post-card';
 import { DecodeText } from '../shared/decode-text';
 
@@ -97,6 +98,23 @@ import { DecodeText } from '../shared/decode-text';
 
       <div class="post-layout">
         <div class="post-main">
+          @if (roadmapTopics().length) {
+            <div class="post-roadmaps">
+              <span class="small muted">🧭 {{ i18n.t('roadmap.inPost') }}</span>
+              @for (t of roadmapTopics(); track t.node.key) {
+                <a
+                  class="post-rm-chip"
+                  [routerLink]="['/roadmap', t.view.roadmap.id]"
+                  [queryParams]="{ node: t.node.node.id }"
+                  [style.--c1]="t.view.roadmap.colors[0]"
+                  [style.--c2]="t.view.roadmap.colors[1]"
+                >
+                  {{ t.view.roadmap.icon }} {{ i18n.pick(t.view.roadmap.title) }}
+                  <span class="post-rm-sep">›</span> {{ i18n.pick(t.node.node.title) }}
+                </a>
+              }
+            </div>
+          }
           @if (seriesInfo(); as s) {
             <div class="series-box">
               <span class="small muted">📚 {{ i18n.t('post.inSeries') }}</span>
@@ -246,6 +264,7 @@ export class PostPage {
   protected readonly i18n = inject(I18n);
   protected readonly store = inject(StoreService);
   protected readonly content = inject(ContentService);
+  private readonly rm = inject(RoadmapService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly injector = inject(Injector);
   private readonly article = viewChild<ElementRef<HTMLElement>>('article');
@@ -258,6 +277,8 @@ export class PostPage {
   protected readonly progress = signal(0);
   protected readonly activeId = signal('');
   protected readonly zoomSrc = signal<string | null>(null);
+  /** Roadmap topics this post was hand-picked for. */
+  protected readonly roadmapTopics = computed(() => this.rm.topicsForPost(this.id()));
   /** Position of the section being read; earlier items are shown as "passed". */
   protected readonly activeIndex = computed(() =>
     this.toc().findIndex((t) => t.id === this.activeId()),

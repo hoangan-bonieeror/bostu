@@ -1,5 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Category, Lang, PostMeta, RadarStatus, Series, SiteInfo } from './models';
+import { Category, Lang, PostMeta, RadarStatus, Roadmap, Series, SiteInfo } from './models';
 
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 
@@ -16,6 +16,7 @@ export class ContentService {
   readonly categories = signal<Category[]>([]);
   readonly series = signal<Series[]>([]);
   readonly site = signal<SiteInfo | null>(null);
+  readonly roadmaps = signal<Roadmap[]>([]);
   readonly loaded = signal(false);
   readonly error = signal(false);
 
@@ -38,6 +39,10 @@ export class ContentService {
       })
       .catch(() => this.error.set(true))
       .finally(() => this.loaded.set(true));
+    // Optional file: the blog works without roadmaps.
+    this.get<Roadmap[]>('roadmaps.json', 'json')
+      .then((r) => this.roadmaps.set(r))
+      .catch(() => this.roadmaps.set([]));
   }
 
   private get<T>(path: string, kind: 'json' | 'text'): Promise<T> {

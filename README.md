@@ -15,6 +15,7 @@
 |---|---|---|
 | 📰 | **Trang chủ kiểu tạp chí**: bài nổi bật, bài mới nhất, chuyên mục, series, thẻ phổ biến | **Magazine-style home**: featured post, latest posts, topics, series, popular tags |
 | 🗂️ | **7 chuyên mục**: Thiết kế hệ thống · DSA · Thiết kế database · CI/CD · Hệ thống doanh nghiệp · Backend · Tech Radar | **7 topics**: System Design · DSA · Database Design · CI/CD · Enterprise · Backend · Tech Radar |
+| 🧭 | **Lộ trình học**: Backend Engineer, Data Engineer, System Design; mỗi chặng gồm các chủ đề link tới bài viết, tự tính tiến độ theo bài đã đọc, có thể tự đánh dấu "đã nắm" | **Learning roadmaps**: Backend, Data Engineering, System Design; topics link to posts, progress follows what you've read, topics can be marked as known |
 | 📚 | **Series** đọc theo thứ tự, có điều hướng giữa các phần | **Series** with part-to-part navigation |
 | 🧾 | **Trang bài viết**: ảnh bìa, mục lục theo dõi vị trí đọc, thanh tiến độ, hộp ghi chú màu, nút copy code, phóng to ảnh, bài liên quan | **Article page**: cover, scroll-spy TOC, reading progress, callouts, copy-code, image zoom, related posts |
 | 🧪 | **Ô SQL chạy được** ngay trong bài (SQLite/WebAssembly), có database mẫu `shop` và `payroll` | **Runnable SQL boxes** inside articles (SQLite/WebAssembly) with sample `shop` and `payroll` databases |
@@ -51,6 +52,29 @@ Phong cách **futuristic**: nền tối kiểu không gian, màu neon cyan–tí
 
 ---
 
+## 🧭 Lộ trình học
+
+Trang **/roadmap** đọc `public/content/roadmaps.json`. Mỗi lộ trình gồm các **chặng**, mỗi chặng gồm các **chủ đề**:
+
+```json
+{
+  "id": "rest",
+  "title": { "vi": "REST API", "en": "REST APIs" },
+  "desc": { "vi": "Tài nguyên, phân trang, lỗi, idempotency.", "en": "Resources, pagination, errors, idempotency." },
+  "posts": ["rest-api-design"],
+  "tags": ["rest-api", "api-design", "idempotency"],
+  "optional": false
+}
+```
+
+- `posts`: bài gắn tay (bài đó sẽ hiện chip "Thuộc lộ trình" trên trang bài viết).
+- `tags`: bài viết mới có một trong các thẻ này **tự động** được gắn vào chủ đề (trừ bài của bot Tech Radar và tin tức). Viết bài mới chỉ cần đặt thẻ đúng là lộ trình tự cập nhật.
+- `optional`: chủ đề nên biết, không tính vào % hoàn thành.
+- Trạng thái: **Đã nắm** (đọc hết bài hoặc tự đánh dấu) · **Đang học** (đọc một phần) · **Chưa học** · **Chưa có bài** (gợi ý chủ đề nên viết tiếp). Tiến độ lưu trong trình duyệt cùng lịch sử đọc, có trong file sao lưu ở trang Đã lưu.
+- `npm run content` báo lỗi nếu `posts` trỏ tới bài không tồn tại hoặc id bị trùng.
+
+---
+
 ## 🚀 Chạy local / Run locally
 
 Yêu cầu / Requires **Node.js 22+**
@@ -79,6 +103,7 @@ public/content/
 ├── posts/<id>.vi.md, <id>.en.md   # bài viết (front matter + Markdown)
 ├── categories.json                 # chuyên mục: icon, màu, tên, mô tả
 ├── series.json                     # series
+├── roadmaps.json                   # lộ trình học: chặng → chủ đề → bài viết
 ├── site.json                       # tên site, URL (dùng cho RSS)
 ├── sql/shop.sql, payroll.sql       # database mẫu cho ô SQL
 ├── covers/                         # ảnh bìa (auto/ được sinh tự động)

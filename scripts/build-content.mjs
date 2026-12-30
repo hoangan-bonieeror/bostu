@@ -157,6 +157,28 @@ for (const s of series) {
     errors.push(`series "${s.id}": duplicate seriesOrder values`);
 }
 
+// Roadmaps (optional file): ids unique, hand-picked posts must exist.
+if (existsSync(join(content, 'roadmaps.json'))) {
+  const roadmaps = readJson('roadmaps.json');
+  const postIds = new Set(posts.map((p) => p.id));
+  const rmIds = new Set();
+  for (const r of roadmaps) {
+    const where = `roadmap "${r.id}"`;
+    if (!r.id || rmIds.has(r.id)) errors.push(`${where}: missing or duplicate id`);
+    rmIds.add(r.id);
+    if (!r.title?.vi || !r.title?.en) errors.push(`${where}: title needs vi and en`);
+    const nodeIds = new Set();
+    for (const st of r.stages ?? [])
+      for (const n of st.nodes ?? []) {
+        if (!n.id || nodeIds.has(n.id)) errors.push(`${where}: missing or duplicate node id "${n.id}"`);
+        nodeIds.add(n.id);
+        if (!n.title?.vi || !n.title?.en) errors.push(`${where} › ${n.id}: title needs vi and en`);
+        for (const pid of n.posts ?? [])
+          if (!postIds.has(pid)) errors.push(`${where} › ${n.id}: unknown post "${pid}"`);
+      }
+  }
+}
+
 for (const w of warnings) console.warn(`⚠ ${w}`);
 if (errors.length) {
   console.error('❌ Content errors:\n' + errors.map((e) => ' - ' + e).join('\n'));

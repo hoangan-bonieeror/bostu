@@ -51,6 +51,7 @@ import { MotionService } from './core/motion';
             </div>
           </div>
 
+          <a routerLink="/roadmap" routerLinkActive="active">🧭 {{ i18n.t('nav.roadmap') }}</a>
           <a routerLink="/series" routerLinkActive="active">{{ i18n.t('nav.series') }}</a>
           <a [routerLink]="['/c', newsId]" routerLinkActive="active">📰 {{ i18n.t('nav.news') }}</a>
           <a [routerLink]="['/c', radarId]" routerLinkActive="active"
